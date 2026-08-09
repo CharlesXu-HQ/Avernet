@@ -21,7 +21,7 @@ setup_env() {
   export DEP_DIR="$(mktemp -d)"
   export LOG_DIR="${DEP_DIR}/logs"
   export BACKEND_DIR="${ROOT}/src/backend"
-  export BAAS_APP_DIR="${ROOT}/src/baas"
+  export DAAS_APP_DIR="${ROOT}/src/daas"
   export ENGINE_DIR="${ROOT}/src/engine"
   mkdir -p "$LOG_DIR"
 
@@ -40,14 +40,14 @@ test_all_start_rolls_back_started_services_on_failure() {
   check_prereqs_for_services() { return 0; }
   print_local_stack_ready_banner() { return 0; }
 
-  baas_start() { printf '%s\n' "start:baas" >> "$events_file"; }
+  daas_start() { printf '%s\n' "start:daas" >> "$events_file"; }
   backend_start() { printf '%s\n' "start:backend" >> "$events_file"; }
   bcs_start() { printf '%s\n' "start:bcs" >> "$events_file"; }
   bots_start() { printf '%s\n' "start:bots" >> "$events_file"; }
   demo_bot_start() { printf '%s\n' "start:demo_bot" >> "$events_file"; return 23; }
   frontend_start() { printf '%s\n' "start:frontend" >> "$events_file"; }
 
-  baas_stop() { printf '%s\n' "stop:baas" >> "$events_file"; }
+  daas_stop() { printf '%s\n' "stop:daas" >> "$events_file"; }
   backend_stop() { printf '%s\n' "stop:backend" >> "$events_file"; }
   bcs_stop() { printf '%s\n' "stop:bcs" >> "$events_file"; }
   bots_stop() { printf '%s\n' "stop:bots" >> "$events_file"; }
@@ -58,7 +58,7 @@ test_all_start_rolls_back_started_services_on_failure() {
     fail "all_start should fail when demo_bot_start fails"
   fi
 
-  assert_eq $'start:baas\nstart:backend\nstart:bcs\nstart:bots\nstart:demo_bot\nstop:bots\nstop:bcs\nstop:backend\nstop:baas' \
+  assert_eq $'start:daas\nstart:backend\nstart:bcs\nstart:bots\nstart:demo_bot\nstop:bots\nstop:bcs\nstop:backend\nstop:daas' \
     "$(cat "$events_file")" \
     "all_start rollback order"
 }
@@ -189,7 +189,7 @@ test_service_modules_use_ownership_aware_stop_helpers() {
   offenders="$(
     grep -nE 'kill_port_process|kill_process_by_path' \
       "${ROOT}/scripts/modules/backend.sh" \
-      "${ROOT}/scripts/modules/baas.sh" \
+      "${ROOT}/scripts/modules/daas.sh" \
       "${ROOT}/scripts/modules/engine.sh" || true
   )"
   [ -z "$offenders" ] || fail "service modules still use unsafe kill helpers: ${offenders}"
@@ -198,51 +198,51 @@ test_service_modules_use_ownership_aware_stop_helpers() {
 test_service_starts_fail_when_ports_remain_occupied() {
   grep -F 'require_port_available_after_owned_stop 8888 "backend"' "${ROOT}/scripts/modules/backend.sh" >/dev/null || \
     fail "backend_start should fail if port 8888 remains occupied after owned cleanup"
-  grep -F 'require_port_available_after_owned_stop 8890 "BAAS"' "${ROOT}/scripts/modules/baas.sh" >/dev/null || \
-    fail "baas_start should fail if port 8890 remains occupied after owned cleanup"
+  grep -F 'require_port_available_after_owned_stop 8890 "DAAS"' "${ROOT}/scripts/modules/daas.sh" >/dev/null || \
+    fail "daas_start should fail if port 8890 remains occupied after owned cleanup"
   grep -F 'require_port_available_after_owned_stop 20003 "engine"' "${ROOT}/scripts/modules/engine.sh" >/dev/null || \
     fail "engine_start should fail if port 20003 remains occupied after owned cleanup"
 }
 
-test_baas_stop_does_not_delegate_to_app_stop() {
+test_daas_stop_does_not_delegate_to_app_stop() {
   local stop_body
   stop_body="$(
-    sed -n '/^baas_stop()/,/^baas_status()/p' "${ROOT}/scripts/modules/baas.sh"
+    sed -n '/^daas_stop()/,/^daas_status()/p' "${ROOT}/scripts/modules/daas.sh"
   )"
   if grep -F 'app.sh" stop' <<<"$stop_body" >/dev/null; then
-    fail "baas_stop should not call app.sh stop because app.sh has unsafe port kill fallback"
+    fail "daas_stop should not call app.sh stop because app.sh has unsafe port kill fallback"
   fi
   grep -F 'stop_process_if_owned' <<<"$stop_body" >/dev/null || \
-    fail "baas_stop should stop pidfile process with ownership verification"
+    fail "daas_stop should stop pidfile process with ownership verification"
   grep -F 'stop_port_processes_if_owned "$port"' <<<"$stop_body" >/dev/null || \
-    fail "baas_stop should clean the BAAS port with ownership verification"
+    fail "daas_stop should clean the DAAS port with ownership verification"
 }
 
-test_baas_bot_cleanup_preserves_bcs_sessions() {
+test_daas_bot_cleanup_preserves_bcs_sessions() {
   setup_env
   export RUNTIME_DATA_DIR="$(mktemp -d)"
   export LOCAL_BOTS_DIR="$(mktemp -d)"
   # shellcheck source=/dev/null
-  source "${ROOT}/scripts/modules/baas.sh"
+  source "${ROOT}/scripts/modules/daas.sh"
 
   local session_file unrelated_file backup_dir mode
   session_file="${LOCAL_BOTS_DIR}/staff_mock-user/default/openclaw/.bcs/session.json"
   unrelated_file="${LOCAL_BOTS_DIR}/staff_mock-user/default/openclaw/runtime.tmp"
-  backup_dir="${RUNTIME_DATA_DIR}/.baas-bcs-sessions"
+  backup_dir="${RUNTIME_DATA_DIR}/.daas-bcs-sessions"
   mkdir -p "$(dirname "$session_file")"
   printf '%s\n' '{"bot_uuid":"test-bot","token":"test-token"}' > "$session_file"
   printf '%s\n' 'remove me' > "$unrelated_file"
   chmod 600 "$session_file"
 
-  baas_backup_bcs_sessions "$backup_dir"
+  daas_backup_bcs_sessions "$backup_dir"
   rm -rf "${LOCAL_BOTS_DIR:?}/"*
-  baas_restore_bcs_sessions "$backup_dir"
+  daas_restore_bcs_sessions "$backup_dir"
 
-  [ -f "$session_file" ] || fail "BAAS cleanup should restore BCS session files"
+  [ -f "$session_file" ] || fail "DAAS cleanup should restore BCS session files"
   assert_eq '{"bot_uuid":"test-bot","token":"test-token"}' "$(cat "$session_file")" \
     "restored BCS session content"
-  [ ! -e "$unrelated_file" ] || fail "BAAS cleanup should not restore unrelated bot files"
-  [ ! -e "$backup_dir" ] || fail "BAAS cleanup should remove the temporary session backup"
+  [ ! -e "$unrelated_file" ] || fail "DAAS cleanup should not restore unrelated bot files"
+  [ ! -e "$backup_dir" ] || fail "DAAS cleanup should remove the temporary session backup"
 
   if stat -f '%Lp' "$session_file" >/dev/null 2>&1; then
     mode="$(stat -f '%Lp' "$session_file")"
@@ -252,90 +252,90 @@ test_baas_bot_cleanup_preserves_bcs_sessions() {
   assert_eq "600" "$mode" "restored BCS session permissions"
 }
 
-test_baas_session_backup_normalizes_trailing_slashes() {
+test_daas_session_backup_normalizes_trailing_slashes() {
   setup_env
   export RUNTIME_DATA_DIR="$(mktemp -d)"
   local bots_dir backup_dir session_file expected_backup
   bots_dir="$(mktemp -d)"
-  backup_dir="${RUNTIME_DATA_DIR}/.baas-bcs-sessions"
+  backup_dir="${RUNTIME_DATA_DIR}/.daas-bcs-sessions"
   export LOCAL_BOTS_DIR="${bots_dir}///"
   # shellcheck source=/dev/null
-  source "${ROOT}/scripts/modules/baas.sh"
+  source "${ROOT}/scripts/modules/daas.sh"
 
   session_file="${bots_dir}/staff_mock-user/default/openclaw/.bcs/session.json"
   expected_backup="${backup_dir}/staff_mock-user/default/openclaw/.bcs/session.json"
   mkdir -p "$(dirname "$session_file")"
   printf '%s\n' '{"bot_uuid":"test-bot"}' > "$session_file"
 
-  baas_backup_bcs_sessions "${backup_dir}///"
+  daas_backup_bcs_sessions "${backup_dir}///"
 
   [ -f "$expected_backup" ] || \
-    fail "BAAS backup should normalize trailing slashes in bots and backup paths"
+    fail "DAAS backup should normalize trailing slashes in bots and backup paths"
 }
 
-test_baas_session_restore_normalizes_trailing_slashes() {
+test_daas_session_restore_normalizes_trailing_slashes() {
   setup_env
   export RUNTIME_DATA_DIR="$(mktemp -d)"
   local bots_dir backup_dir backup_session expected_session
   bots_dir="$(mktemp -d)"
-  backup_dir="${RUNTIME_DATA_DIR}/.baas-bcs-sessions"
+  backup_dir="${RUNTIME_DATA_DIR}/.daas-bcs-sessions"
   export LOCAL_BOTS_DIR="${bots_dir}///"
   # shellcheck source=/dev/null
-  source "${ROOT}/scripts/modules/baas.sh"
+  source "${ROOT}/scripts/modules/daas.sh"
 
   backup_session="${backup_dir}/staff_mock-user/default/openclaw/.bcs/session.json"
   expected_session="${bots_dir}/staff_mock-user/default/openclaw/.bcs/session.json"
   mkdir -p "$(dirname "$backup_session")"
   printf '%s\n' '{"bot_uuid":"test-bot"}' > "$backup_session"
 
-  baas_restore_bcs_sessions "${backup_dir}///"
+  daas_restore_bcs_sessions "${backup_dir}///"
 
   [ -f "$expected_session" ] || \
-    fail "BAAS restore should normalize trailing slashes in bots and backup paths"
+    fail "DAAS restore should normalize trailing slashes in bots and backup paths"
 }
 
-test_baas_session_backup_refuses_to_overwrite_stale_backup() {
+test_daas_session_backup_refuses_to_overwrite_stale_backup() {
   setup_env
   export RUNTIME_DATA_DIR="$(mktemp -d)"
   export LOCAL_BOTS_DIR="$(mktemp -d)"
   # shellcheck source=/dev/null
-  source "${ROOT}/scripts/modules/baas.sh"
+  source "${ROOT}/scripts/modules/daas.sh"
 
   local backup_dir stale_session current_session result
-  backup_dir="${RUNTIME_DATA_DIR}/.baas-bcs-sessions"
+  backup_dir="${RUNTIME_DATA_DIR}/.daas-bcs-sessions"
   stale_session="${backup_dir}/staff_mock-user/stale/openclaw/.bcs/session.json"
   current_session="${LOCAL_BOTS_DIR}/staff_mock-user/current/openclaw/.bcs/session.json"
   mkdir -p "$(dirname "$stale_session")" "$(dirname "$current_session")"
   printf '%s\n' '{"bot_uuid":"stale-bot"}' > "$stale_session"
   printf '%s\n' '{"bot_uuid":"current-bot"}' > "$current_session"
 
-  if baas_backup_bcs_sessions "$backup_dir"; then
+  if daas_backup_bcs_sessions "$backup_dir"; then
     result=0
   else
     result=$?
   fi
 
-  [ "$result" -ne 0 ] || fail "BAAS backup should refuse to overwrite stale recovery data"
+  [ "$result" -ne 0 ] || fail "DAAS backup should refuse to overwrite stale recovery data"
   assert_eq '{"bot_uuid":"stale-bot"}' "$(cat "$stale_session")" \
     "stale BCS backup content"
 }
 
-test_baas_session_backup_recovers_stale_backup_before_snapshot() {
+test_daas_session_backup_recovers_stale_backup_before_snapshot() {
   setup_env
   export RUNTIME_DATA_DIR="$(mktemp -d)"
   export LOCAL_BOTS_DIR="$(mktemp -d)"
   # shellcheck source=/dev/null
-  source "${ROOT}/scripts/modules/baas.sh"
+  source "${ROOT}/scripts/modules/daas.sh"
 
   local backup_dir stale_session current_session
-  backup_dir="${RUNTIME_DATA_DIR}/.baas-bcs-sessions"
+  backup_dir="${RUNTIME_DATA_DIR}/.daas-bcs-sessions"
   stale_session="${backup_dir}/staff_mock-user/stale/openclaw/.bcs/session.json"
   current_session="${LOCAL_BOTS_DIR}/staff_mock-user/current/openclaw/.bcs/session.json"
   mkdir -p "$(dirname "$stale_session")" "$(dirname "$current_session")"
   printf '%s\n' '{"bot_uuid":"stale-bot"}' > "$stale_session"
   printf '%s\n' '{"bot_uuid":"current-bot"}' > "$current_session"
 
-  baas_prepare_bcs_session_backup "$backup_dir"
+  daas_prepare_bcs_session_backup "$backup_dir"
 
   [ -f "${backup_dir}/staff_mock-user/stale/openclaw/.bcs/session.json" ] || \
     fail "recovered stale session should be included in the fresh backup"
@@ -343,46 +343,46 @@ test_baas_session_backup_recovers_stale_backup_before_snapshot() {
     fail "current session should be included in the fresh backup"
 }
 
-test_baas_session_scan_failure_keeps_source_and_backup() {
+test_daas_session_scan_failure_keeps_source_and_backup() {
   setup_env
   export RUNTIME_DATA_DIR="$(mktemp -d)"
   export LOCAL_BOTS_DIR="$(mktemp -d)"
   # shellcheck source=/dev/null
-  source "${ROOT}/scripts/modules/baas.sh"
+  source "${ROOT}/scripts/modules/daas.sh"
 
   local backup_dir source_session backup_session backup_result restore_result
-  backup_dir="${RUNTIME_DATA_DIR}/.baas-bcs-sessions"
+  backup_dir="${RUNTIME_DATA_DIR}/.daas-bcs-sessions"
   source_session="${LOCAL_BOTS_DIR}/staff_mock-user/default/openclaw/.bcs/session.json"
   backup_session="${backup_dir}/staff_mock-user/default/openclaw/.bcs/session.json"
   mkdir -p "$(dirname "$source_session")"
   printf '%s\n' '{"bot_uuid":"source-bot"}' > "$source_session"
 
   find() { return 23; }
-  if baas_backup_bcs_sessions "$backup_dir"; then
+  if daas_backup_bcs_sessions "$backup_dir"; then
     backup_result=0
   else
     backup_result=$?
   fi
   unset -f find
 
-  [ "$backup_result" -ne 0 ] || fail "BAAS backup should fail when session scan fails"
+  [ "$backup_result" -ne 0 ] || fail "DAAS backup should fail when session scan fails"
   [ -f "$source_session" ] || fail "failed backup must keep source sessions"
 
   mkdir -p "$(dirname "$backup_session")"
   printf '%s\n' '{"bot_uuid":"backup-bot"}' > "$backup_session"
   find() { return 23; }
-  if baas_restore_bcs_sessions "$backup_dir"; then
+  if daas_restore_bcs_sessions "$backup_dir"; then
     restore_result=0
   else
     restore_result=$?
   fi
   unset -f find
 
-  [ "$restore_result" -ne 0 ] || fail "BAAS restore should fail when session scan fails"
+  [ "$restore_result" -ne 0 ] || fail "DAAS restore should fail when session scan fails"
   [ -f "$backup_session" ] || fail "failed restore must keep recovery data"
 }
 
-test_baas_start_refuses_root_bots_dir() (
+test_daas_start_refuses_root_bots_dir() (
   setup_env
   export RUNTIME_DATA_DIR="$(mktemp -d)"
   export LOCAL_AIDESKTOP_DIR="$(mktemp -d)"
@@ -390,7 +390,7 @@ test_baas_start_refuses_root_bots_dir() (
   export LOCAL_MODE=true
   export CHAT_ENGINE="openclaw"
   # shellcheck source=/dev/null
-  source "${ROOT}/scripts/modules/baas.sh"
+  source "${ROOT}/scripts/modules/daas.sh"
 
   local events_file plugin_dir result
   events_file="$(mktemp)"
@@ -403,23 +403,23 @@ test_baas_start_refuses_root_bots_dir() (
   check_directory_exists() { return 0; }
   setup_bcn_plugin() { return 0; }
   bots_bcn_plugin_load_dir() { printf '%s\n' "$plugin_dir"; }
-  baas_prepare_bcs_session_backup() { return 0; }
-  baas_restore_bcs_sessions() { return 0; }
+  daas_prepare_bcs_session_backup() { return 0; }
+  daas_restore_bcs_sessions() { return 0; }
   rm() { printf 'rm %s\n' "$*" >> "$events_file"; }
   env() { return 0; }
   set -f
 
-  if baas_start; then
+  if daas_start; then
     result=0
   else
     result=$?
   fi
 
-  [ "$result" -ne 0 ] || fail "baas_start should reject a root LOCAL_BOTS_DIR"
-  [ ! -s "$events_file" ] || fail "baas_start must reject root before calling rm"
+  [ "$result" -ne 0 ] || fail "daas_start should reject a root LOCAL_BOTS_DIR"
+  [ ! -s "$events_file" ] || fail "daas_start must reject root before calling rm"
 )
 
-test_baas_start_passes_bcn_runtime_configuration() (
+test_daas_start_passes_bcn_runtime_configuration() (
   setup_env
   export RUNTIME_DATA_DIR="$(mktemp -d)"
   export LOCAL_AIDESKTOP_DIR="$(mktemp -d)"
@@ -427,7 +427,7 @@ test_baas_start_passes_bcn_runtime_configuration() (
   export CHAT_ENGINE="openclaw"
   export BCS_PORT="21099"
   # shellcheck source=/dev/null
-  source "${ROOT}/scripts/modules/baas.sh"
+  source "${ROOT}/scripts/modules/daas.sh"
 
   local plugin_dir captured_env sequence_file
   plugin_dir="$(mktemp -d)"
@@ -444,17 +444,17 @@ test_baas_start_passes_bcn_runtime_configuration() (
   bots_bcn_plugin_load_dir() { printf '%s\n' "resolve" >> "$sequence_file"; printf '%s\n' "$plugin_dir"; }
   env() { printf '%s\n' "start" >> "$sequence_file"; printf '%s\n' "$*" > "$captured_env"; return 0; }
 
-  baas_start
+  daas_start
 
   grep -F "BCN_PLUGIN_PATH=${plugin_dir}" "$captured_env" >/dev/null || \
-    fail "baas_start must pass the built BCN plugin path to BAAS"
+    fail "daas_start must pass the built BCN plugin path to DAAS"
   grep -F "BCS_PORT=21099" "$captured_env" >/dev/null || \
-    fail "baas_start must pass the selected BCS port to BAAS"
+    fail "daas_start must pass the selected BCS port to DAAS"
   assert_eq $'setup\nresolve\nstart' "$(cat "$sequence_file")" \
-    "baas_start must prepare the BCN plugin before launching BAAS"
+    "daas_start must prepare the BCN plugin before launching DAAS"
 )
 
-test_baas_start_aborts_when_bcn_plugin_setup_fails() (
+test_daas_start_aborts_when_bcn_plugin_setup_fails() (
   setup_env
   export RUNTIME_DATA_DIR="$(mktemp -d)"
   export LOCAL_AIDESKTOP_DIR="$(mktemp -d)"
@@ -462,7 +462,7 @@ test_baas_start_aborts_when_bcn_plugin_setup_fails() (
   export CHAT_ENGINE="openclaw"
   export BCS_PORT="21000"
   # shellcheck source=/dev/null
-  source "${ROOT}/scripts/modules/baas.sh"
+  source "${ROOT}/scripts/modules/daas.sh"
 
   local started=false
   stop_port_processes_if_owned() { return 0; }
@@ -472,10 +472,10 @@ test_baas_start_aborts_when_bcn_plugin_setup_fails() (
   setup_bcn_plugin() { return 1; }
   env() { started=true; return 0; }
 
-  if baas_start; then
-    fail "baas_start must fail when BCN plugin setup fails"
+  if daas_start; then
+    fail "daas_start must fail when BCN plugin setup fails"
   fi
-  [ "$started" = false ] || fail "BAAS must not launch after BCN plugin setup failure"
+  [ "$started" = false ] || fail "DAAS must not launch after BCN plugin setup failure"
 )
 
 test_5bot_openclaw_config_is_written_private() {
@@ -509,7 +509,7 @@ test_local_bcs_launchers_supply_required_signing_keys() {
 test_ready_banner_describes_full_stack() {
   grep -F 'FULL SINGLEBOX STACK' "${ROOT}/scripts/utils.sh" >/dev/null || \
     fail "ready banner should describe full singlebox stack"
-  grep -F 'BAAS BACKEND BCS' "${ROOT}/scripts/utils.sh" >/dev/null || \
+  grep -F 'DAAS BACKEND BCS' "${ROOT}/scripts/utils.sh" >/dev/null || \
     fail "ready banner should include backend services"
   grep -F '5BOTS DEMO FRONTEND' "${ROOT}/scripts/utils.sh" >/dev/null || \
     fail "ready banner should include demo bot and frontend"
@@ -528,12 +528,12 @@ test_backend_separates_profile_env_and_workspace_folder() {
     "${ROOT}/src/backend/src/agentclaw/community/configs/application-singlebox.yaml" >/dev/null || \
     fail "singlebox backend overlay should preserve the isolated workspace folder"
   if grep -F 'WORKSPACE_ENV_FOLDER=' \
-    "${ROOT}/src/baas/scripts/app.sh" >/dev/null; then
-    fail "singlebox BAAS should read its workspace folder from config"
+    "${ROOT}/src/daas/scripts/app.sh" >/dev/null; then
+    fail "singlebox DAAS should read its workspace folder from config"
   fi
   grep -F 'env_folder: "aidesktop_singlebox"' \
-    "${ROOT}/src/baas/singlebox-configs/application-dev.yaml" >/dev/null || \
-    fail "singlebox BAAS overlay should preserve the isolated workspace folder"
+    "${ROOT}/src/daas/singlebox-configs/application-dev.yaml" >/dev/null || \
+    fail "singlebox DAAS overlay should preserve the isolated workspace folder"
   if grep -F 'SERVER_ENV=singlebox' <<<"$start_body" >/dev/null; then
     fail "backend startup must not use singlebox as a data Env"
   fi
@@ -547,16 +547,16 @@ test_frontend_deps_require_dev_commands
 test_frontend_install_includes_dev_dependencies
 test_service_modules_use_ownership_aware_stop_helpers
 test_service_starts_fail_when_ports_remain_occupied
-test_baas_stop_does_not_delegate_to_app_stop
-test_baas_bot_cleanup_preserves_bcs_sessions
-test_baas_session_backup_normalizes_trailing_slashes
-test_baas_session_restore_normalizes_trailing_slashes
-test_baas_session_backup_refuses_to_overwrite_stale_backup
-test_baas_session_backup_recovers_stale_backup_before_snapshot
-test_baas_session_scan_failure_keeps_source_and_backup
-test_baas_start_refuses_root_bots_dir
-test_baas_start_passes_bcn_runtime_configuration
-test_baas_start_aborts_when_bcn_plugin_setup_fails
+test_daas_stop_does_not_delegate_to_app_stop
+test_daas_bot_cleanup_preserves_bcs_sessions
+test_daas_session_backup_normalizes_trailing_slashes
+test_daas_session_restore_normalizes_trailing_slashes
+test_daas_session_backup_refuses_to_overwrite_stale_backup
+test_daas_session_backup_recovers_stale_backup_before_snapshot
+test_daas_session_scan_failure_keeps_source_and_backup
+test_daas_start_refuses_root_bots_dir
+test_daas_start_passes_bcn_runtime_configuration
+test_daas_start_aborts_when_bcn_plugin_setup_fails
 test_5bot_openclaw_config_is_written_private
 test_local_bcs_launchers_supply_required_signing_keys
 test_ready_banner_describes_full_stack

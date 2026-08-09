@@ -1,0 +1,74 @@
+"""System configuration key constants.
+
+Centralized definition of system configuration keys used throughout
+the application to avoid magic strings and ensure consistency.
+
+Usage:
+    from daas.community.core.service.config._constants import SystemConfigKey
+
+    config = SystemConfigService.get_config(SystemConfigKey.ARCA_DFT_TENANT)
+"""
+
+from enum import StrEnum
+
+
+class SystemConfigKey(StrEnum):
+    """System configuration key constants.
+
+    These keys are stored in the system_config table and represent
+    important system-wide configuration values.
+
+    Naming convention:
+        {module}.{purpose} - e.g., "arca.dft_tenant"
+    """
+
+    # Arca PaaS platform configuration
+    ARCA_DFT_TENANT = "arca.dft_tenant"
+    """Default tenant ID for Arca PaaS platform (per environment).
+
+    Value: template_id (int) as string
+    Usage: Loaded via ArcaPaasService to get default Arca credentials
+    """
+
+    # Callback timeout configuration
+    CALLBACK_TIMEOUT_SECONDS = "publish.callback_timeout_seconds"
+    """System-level callback timeout in seconds.
+
+    Value: integer string (e.g., "1800")
+    Usage: Override for bot callback timeout at system level,
+    applied when no user-specified value exists.
+    Falls back to DEFAULT_CALLBACK_TIMEOUT_SECONDS (1800).
+    """
+
+    # SessionKey matching configuration
+    SESSION_KEY_IGNORE_CASE = "bot_run.session_key_ignore_case"
+    """Whether sessionKey fuzzy matching should ignore case.
+
+    Value: "true" or "false" (default: "false")
+    Usage: Read once at AsyncChatClient initialization; when enabled,
+    SessionKeyMatcher performs case-insensitive contains matching.
+    """
+
+    # Add more system config keys here as needed
+    # Example:
+    # ARCA_DEFAULT_TIMEOUT = "arca.default_timeout"
+    # ARCA_BASE_URL = "arca.base_url"
+
+    # Chunk cleanup configuration
+    CHUNK_CLEANUP_ENABLED = "bot_run.chunk_cleanup_enabled"
+    """Whether to clean up chunk records after stream ends.
+
+    Value: "true" or "false" (default: "true")
+    Usage: Read per environment by appending ".{env}" suffix to the key.
+    """
+
+    DISPATCHER_ROUTE = "bot_run.dispatcher_route"
+
+    BCN_QUEUE_DISPATCHER_ENABLED = "bot_run.bcn_queue_dispatcher_enabled"
+    """Whether BCN requests default to QueueTaskMessageDispatcher.
+
+    Value: "true" or "false" (default: "false")
+    Usage: When enabled, BCN requests (metadata.bot_options.from_bcn == "true")
+    use QueueTaskMessageDispatcher instead of TaskMessageDispatcher, unless
+    overridden by a more specific dispatcher_route config.
+    """

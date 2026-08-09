@@ -17,7 +17,7 @@ set -e
 # Compatibility:
 #
 # Groups:
-#   all             Full local product stack (BAAS + Backend + BCS + BCSFuse + 5 OpenClaw bots + demo bot + Frontend)
+#   all             Full local product stack (DAAS + Backend + BCS + BCSFuse + 5 OpenClaw bots + demo bot + Frontend)
 #   bcs_bots        BCS + 5 local OpenClaw bots
 #   bcs_frontend    BCS + Frontend (E2E)
 #
@@ -51,7 +51,7 @@ ENGINE_DIR="${PROJECT_ROOT}/src/engine"
 BCS_DIR="${PROJECT_ROOT}/src/bcs"
 BCSFUSE_DIR="${PROJECT_ROOT}/src/bcsfuse"
 RELAY_DIR="${RELAY_DIR:-${PROJECT_ROOT}/../teamclaw-aicoding-relay}"
-BAAS_DIR="${PROJECT_ROOT}/src/baas"
+DAAS_DIR="${PROJECT_ROOT}/src/daas"
 
 # 默认版本
 DEFAULT_OPENCLAW_VERSION=">=2026.3.28"
@@ -142,7 +142,7 @@ source "${SCRIPT_DIR}/modules/model_config.sh"
 
 # Service modules
 source "${SCRIPT_DIR}/modules/engine.sh"
-source "${SCRIPT_DIR}/modules/baas.sh"
+source "${SCRIPT_DIR}/modules/daas.sh"
 source "${SCRIPT_DIR}/modules/backend.sh"
 source "${SCRIPT_DIR}/modules/frontend.sh"
 source "${SCRIPT_DIR}/modules/bcs.sh"
@@ -371,7 +371,7 @@ show_help() {
     echo ""
     echo "Mode:"
     echo "  (default)       Isolated standalone BCS + OpenClaw paths"
-    echo "                  - Starts BAAS + Backend + BCS + BCSFuse + 5 bots + demo bot + frontend"
+    echo "                  - Starts DAAS + Backend + BCS + BCSFuse + 5 bots + demo bot + frontend"
     echo "                  - Writes BCS runtime under scripts/.dependencies/standalone"
     echo "                  - Writes OpenClaw profiles, workspaces, and plugin link under .standalone-openclaw"
     echo "  --standalone, -s Compatibility alias for the default mode"
@@ -386,7 +386,7 @@ show_help() {
     echo "  status [group|service|all]     Show status (default: current all group)"
     echo "  check [service|group|all]      Check prerequisites (default: current all group)"
     echo ""
-    echo "  (no arguments)                 Default standalone stack: setup/start BAAS + Backend + BCS + bots + demo bot + Frontend"
+    echo "  (no arguments)                 Default standalone stack: setup/start DAAS + Backend + BCS + bots + demo bot + Frontend"
     echo ""
     echo "Options:"
     echo "  --standalone, -s              Compatibility alias for the default isolated standalone flow"
@@ -405,7 +405,7 @@ show_help() {
     echo ""
     echo "Services:"
     # 从各模块收集帮助信息
-    for svc in baas backend bcs bcsfuse frontend engine bots; do
+    for svc in daas backend bcs bcsfuse frontend engine bots; do
         if type -t "${svc}_help" &>/dev/null; then
             echo "  $( "${svc}_help" )"
         fi
@@ -711,7 +711,7 @@ main() {
                 LOCAL_MODE=true
                 shift
                 ;;
-            baas|backend|bcs|bcsfuse|frontend|engine|bots|bcs_bots|bcs_frontend|all)
+            daas|backend|bcs|bcsfuse|frontend|engine|bots|bcs_bots|bcs_frontend|all)
                 # Legacy: service name without command defaults to start
                 services+=("$1")
                 if [ -z "$command" ]; then

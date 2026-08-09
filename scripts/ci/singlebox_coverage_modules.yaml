@@ -267,7 +267,7 @@ pending_modules:
   skill_center:
     acceptance_targets:
       - tests/community/acceptance/skill_center
-    reason: Latest BaaS-backed runtime run has three failing acceptance stories.
+    reason: Latest daas-backed runtime run has three failing acceptance stories.
   bot_management:
     acceptance_targets:
       - tests/community/acceptance/bot_management

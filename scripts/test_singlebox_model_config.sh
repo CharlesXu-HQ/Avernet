@@ -232,7 +232,7 @@ test_model_config_is_required_only_for_consumers() {
   source "$MODULE"
 
   local service
-  for service in all baas bots bcs_bots; do
+  for service in all daas bots bcs_bots; do
     singlebox_model_config_required_for_services "$service" \
       || fail "${service} should require model config"
   done
@@ -431,7 +431,7 @@ test_mock_stop_service_scope_is_all_only() {
     || fail "stop all should stop the shared mock server"
 
   local service
-  for service in baas bots bcs_bots bcs frontend backend; do
+  for service in daas bots bcs_bots bcs frontend backend; do
     if singlebox_mock_model_stop_required_for_services "$service"; then
       fail "stop ${service} should not stop the shared mock server"
     fi

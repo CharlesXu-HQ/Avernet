@@ -114,7 +114,7 @@ print_local_stack_runtime_paths() {
 print_local_stack_ready_banner() {
     local title="LOCAL STACK READY"
     local stack_label="FULL SINGLEBOX STACK"
-    local status_line_one="BAAS BACKEND BCS"
+    local status_line_one="DAAS BACKEND BCS"
     local status_line_two="5BOTS DEMO FRONTEND"
 
     if [ "${STANDALONE_MODE:-false}" = true ]; then
@@ -504,7 +504,7 @@ load_engine_type() {
 
 # Resolve the underlying engine service name from CHAT_ENGINE.
 # Returns the module name (openclaw | hermes | relay), or "openclaw" as default.
-# Used by baas_setup/baas_prereqs and all_stop to dispatch per-engine actions.
+# Used by daas_setup/daas_prereqs and all_stop to dispatch per-engine actions.
 _resolve_engine_svc() {
     case "${CHAT_ENGINE}" in
         openclaw)  echo "openclaw" ;;
@@ -1117,7 +1117,7 @@ show_local_mode_info() {
     log_warn "LOCAL MODE ENABLED"
     log_warn "========================================="
     log_warn "Using:"
-    log_warn "  - Services: BAAS + Backend + BCS + 5 local bots + demo bot + frontend"
+    log_warn "  - Services: DAAS + Backend + BCS + 5 local bots + demo bot + frontend"
     log_warn "  - Auth: BCS local mock identity"
     log_warn "  - BCS: local config (no external MySQL/Redis services)"
     log_warn "  - OpenClaw configs: ${LOCAL_OPENCLAW_DIR}"

@@ -3,7 +3,7 @@
 
 This script is intentionally a first-version anti-regression gate. It verifies
 that the real Singlebox stack ran, the live acceptance smoke produced a passing
-JUnit report, runtime hit counters are non-trivial, and backend/BaaS coverage
+JUnit report, runtime hit counters are non-trivial, and backend/daas coverage
 stays above low-water marks based on the current baseline.
 """
 
@@ -27,9 +27,9 @@ REQUIRED_FILES = (
     "backend-coverage.json",
     "backend-coverage.txt",
     "html/backend/index.html",
-    "baas-coverage.json",
-    "baas-coverage.txt",
-    "html/baas/index.html",
+    "daas-coverage.json",
+    "daas-coverage.txt",
+    "html/daas/index.html",
     "bcs/e2e.log",
     "bcs/cobertura.xml",
     "bcs/coverage.txt",
@@ -50,10 +50,10 @@ def parse_args() -> argparse.Namespace:
         help="Directory containing summary.json and coverage artifacts.",
     )
     parser.add_argument("--backend-min", type=float, default=38.0)
-    parser.add_argument("--baas-min", type=float, default=45.0)
+    parser.add_argument("--daas-min", type=float, default=45.0)
     parser.add_argument("--backend-router-min", type=int, default=10)
     parser.add_argument("--backend-plugin-min", type=int, default=0)
-    parser.add_argument("--baas-router-min", type=int, default=10)
+    parser.add_argument("--daas-router-min", type=int, default=10)
     parser.add_argument("--bcs-line-min", type=float, default=40.0)
     parser.add_argument("--bcs-method-min", type=float, default=36.0)
     parser.add_argument("--bcs-router-min", type=float, default=100.0)
@@ -122,9 +122,9 @@ def validate_summary(summary: dict[str, Any], args: argparse.Namespace, errors: 
         for module in (summary.get("modules") or {}).values()
         if isinstance(module, dict)
     )
-    baas_router_hits = as_number(
-        get_nested(summary, ("coverage", "baas", "router_hits")),
-        "summary.coverage.baas.router_hits",
+    daas_router_hits = as_number(
+        get_nested(summary, ("coverage", "daas", "router_hits")),
+        "summary.coverage.daas.router_hits",
         errors,
     )
 
@@ -136,8 +136,8 @@ def validate_summary(summary: dict[str, Any], args: argparse.Namespace, errors: 
         errors.append(
             f"backend plugin hits {backend_plugin_hits:.0f} < {args.backend_plugin_min}",
         )
-    if baas_router_hits < args.baas_router_min:
-        errors.append(f"BaaS router hits {baas_router_hits:.0f} < {args.baas_router_min}")
+    if daas_router_hits < args.daas_router_min:
+        errors.append(f"daas router hits {daas_router_hits:.0f} < {args.daas_router_min}")
     bcs_e2e_status = get_nested(summary, ("systems", "bcs", "e2e_status"))
     if bcs_e2e_status != "passed":
         errors.append(f"summary.systems.bcs.e2e_status expected 'passed', got {bcs_e2e_status!r}")
@@ -279,13 +279,13 @@ def main() -> int:
     validate_acceptance_junit(reports_dir / "acceptance-junit.xml", errors)
 
     backend_percent = coverage_percent(reports_dir / "backend-coverage.json", "backend", errors)
-    baas_percent = coverage_percent(reports_dir / "baas-coverage.json", "BaaS", errors)
+    daas_percent = coverage_percent(reports_dir / "daas-coverage.json", "daas", errors)
     bcs_metrics = validate_bcs_artifacts(reports_dir, args, errors)
 
     if backend_percent < args.backend_min:
         errors.append(f"backend coverage {backend_percent:.2f}% < {args.backend_min:.2f}%")
-    if baas_percent < args.baas_min:
-        errors.append(f"BaaS coverage {baas_percent:.2f}% < {args.baas_min:.2f}%")
+    if daas_percent < args.daas_min:
+        errors.append(f"daas coverage {daas_percent:.2f}% < {args.daas_min:.2f}%")
 
     if errors:
         print("singlebox coverage artifact verification failed:", file=sys.stderr)
@@ -299,11 +299,11 @@ def main() -> int:
         for module in (summary.get("modules") or {}).values()
         if isinstance(module, dict)
     )
-    baas_router_hits = int(get_nested(summary, ("coverage", "baas", "router_hits")) or 0)
+    daas_router_hits = int(get_nested(summary, ("coverage", "daas", "router_hits")) or 0)
 
     print("singlebox coverage artifacts verified")
     print(f"backend coverage: {backend_percent:.2f}%")
-    print(f"BaaS coverage: {baas_percent:.2f}%")
+    print(f"daas coverage: {daas_percent:.2f}%")
     print(
         "BCS runtime line/method/router/cli coverage: "
         f"{bcs_metrics[0]:.2f}%/{bcs_metrics[1]:.2f}%/"
@@ -313,7 +313,7 @@ def main() -> int:
         "backend router hits/plugin evidence: "
         f"{backend_router_hits}/{backend_plugin_hits}"
     )
-    print(f"BaaS router hits: {baas_router_hits}")
+    print(f"daas router hits: {daas_router_hits}")
     return 0
 
 

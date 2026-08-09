@@ -36,7 +36,7 @@ chmod +x scripts/ci/python_sast_local.sh
 chmod +x scripts/ci/singlebox_coverage.sh
 chmod +x scripts/ci/report_check.py
 chmod +x src/backend/scripts/ci_test.sh
-chmod +x src/baas/scripts/ci_test.sh
+chmod +x src/daas/scripts/ci_test.sh
 chmod +x src/bcs/scripts/ci_test.sh
 chmod +x src/engine/scripts/ci_test.sh
 chmod +x src/frontend/scripts/ci_test.sh

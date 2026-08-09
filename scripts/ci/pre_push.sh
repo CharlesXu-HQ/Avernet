@@ -135,17 +135,17 @@ if matches_any '^src/backend/'; then
   run_singlebox_coverage_once
 fi
 
-if matches_any '^src/baas/'; then
-  # BaaS 默认强卡点:
-  # 1) 跑 BaaS 自己的 ci_test.sh
-  # 2) 默认同样跑 singlebox coverage,用于保证 Backend + BaaS live E2E 入口被触发。
-  # 如需临时跳过 BaaS CI,显式设置 OCB_PRE_PUSH_ENABLE_BAAS=0。
-  if [[ "${OCB_PRE_PUSH_ENABLE_BAAS:-1}" == "1" ]]; then
-    run_required "$repo_root/scripts/ci/python_sast_local.sh" src/baas 1 --base "$base" --head "$head"
-    run_heavy "$repo_root/src/baas/scripts/ci_test.sh" --base "$base" --head "$head"
+if matches_any '^src/daas/'; then
+  # daas 默认强卡点:
+  # 1) 跑 daas 自己的 ci_test.sh
+  # 2) 默认同样跑 singlebox coverage,用于保证 Backend + daas live E2E 入口被触发。
+  # 如需临时跳过 daas CI,显式设置 OCB_PRE_PUSH_ENABLE_DAAS=0。
+  if [[ "${OCB_PRE_PUSH_ENABLE_DAAS:-1}" == "1" ]]; then
+    run_required "$repo_root/scripts/ci/python_sast_local.sh" src/daas 1 --base "$base" --head "$head"
+    run_heavy "$repo_root/src/daas/scripts/ci_test.sh" --base "$base" --head "$head"
     run_singlebox_coverage_once
   else
-    echo "BaaS changes detected; BaaS CI gate skipped (OCB_PRE_PUSH_ENABLE_BAAS=0)"
+    echo "daas changes detected; daas CI gate skipped (OCB_PRE_PUSH_ENABLE_DAAS=0)"
   fi
 fi
 
@@ -180,8 +180,8 @@ if matches_any '^src/frontend/'; then
   run_heavy "$repo_root/src/frontend/scripts/ci_test.sh" --base "$base" --head "$head"
 fi
 
-if matches_any '^(scripts/singlebox\.sh|scripts/modules/|scripts/ci/singlebox_coverage(_report|_manifest_check)?\.(sh|py)|scripts/ci/singlebox_coverage_modules\.yaml|scripts/ci/verify_singlebox_coverage_artifacts\.py|src/backend/tests/community/acceptance/|src/baas/tests/e2e/)'; then
-  # singlebox 自身脚本或 live E2E 用例变更时,即便没有 Backend/BaaS 源码变更,
+if matches_any '^(scripts/singlebox\.sh|scripts/modules/|scripts/ci/singlebox_coverage(_report|_manifest_check)?\.(sh|py)|scripts/ci/singlebox_coverage_modules\.yaml|scripts/ci/verify_singlebox_coverage_artifacts\.py|src/backend/tests/community/acceptance/|src/daas/tests/e2e/)'; then
+  # singlebox 自身脚本或 live E2E 用例变更时,即便没有 Backend/daas 源码变更,
   # 也要触发 singlebox coverage gate。
   run_singlebox_coverage_once
 fi

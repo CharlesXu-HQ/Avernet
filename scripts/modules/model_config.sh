@@ -135,7 +135,7 @@ singlebox_model_config_required_for_services() {
     local service
     for service in "$@"; do
         case "$service" in
-            all|baas|bots|bcs_bots)
+            all|daas|bots|bcs_bots)
                 return 0
                 ;;
         esac

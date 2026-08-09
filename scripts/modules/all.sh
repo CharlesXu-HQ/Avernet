@@ -6,13 +6,13 @@ _ALL_SH_LOADED=1
 # Canonical service orders — single source of truth for the "all" group.
 # toolchain is NOT included here — use `install-tools` command separately.
 #
-# Full singlebox stack: BAAS/backend create the developer runtime, BCS runs
+# Full singlebox stack: DAAS/backend create the developer runtime, BCS runs
 # collaboration, bots starts the 5 local profiles, demo_bot starts the
 # backend-created developer bot, then frontend exposes the workbench. BCN
 # onboarding remains an explicit product action.
-SETUP_ORDER=(baas backend bcs bcsfuse bots frontend)
-START_ORDER=(baas backend bcs bcsfuse bots demo_bot frontend)
-STOP_ORDER=(frontend demo_bot bots bcsfuse bcs backend baas)
+SETUP_ORDER=(daas backend bcs bcsfuse bots frontend)
+START_ORDER=(daas backend bcs bcsfuse bots demo_bot frontend)
+STOP_ORDER=(frontend demo_bot bots bcsfuse bcs backend daas)
 
 all_setup() {
     for svc in "${SETUP_ORDER[@]}"; do
@@ -146,5 +146,5 @@ all_status() {
 }
 
 all_help() {
-    echo "all - BAAS + Backend + BCS + BCSFuse + 5 local bots + demo bot + frontend stack"
+    echo "all - DAAS + Backend + BCS + BCSFuse + 5 local bots + demo bot + frontend stack"
 }

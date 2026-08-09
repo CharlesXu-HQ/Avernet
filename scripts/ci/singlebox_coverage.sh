@@ -223,7 +223,7 @@ run_real_singlebox() {
   local acceptance_status=0
   local bcs_e2e_status=0
   local backend_coverage_status=0
-  local baas_coverage_status=0
+  local daas_coverage_status=0
   local summary_status=0
   local module_status=0
   local artifact_status=0
@@ -233,7 +233,7 @@ run_real_singlebox() {
   cleanup_real_singlebox
   trap - EXIT
   combine_python_coverage "backend" "$repo_root/src/backend" "$coverage_root/raw/backend" || backend_coverage_status=$?
-  combine_python_coverage "baas" "$repo_root/src/baas" "$coverage_root/raw/baas" || baas_coverage_status=$?
+  combine_python_coverage "daas" "$repo_root/src/daas" "$coverage_root/raw/daas" || daas_coverage_status=$?
   write_summary_artifacts "$acceptance_status" "$bcs_e2e_status" || summary_status=$?
   write_module_artifacts || module_status=$?
   verify_required_artifacts || artifact_status=$?
@@ -249,8 +249,8 @@ run_real_singlebox() {
   if [[ "$backend_coverage_status" -ne 0 ]]; then
     return "$backend_coverage_status"
   fi
-  if [[ "$baas_coverage_status" -ne 0 ]]; then
-    return "$baas_coverage_status"
+  if [[ "$daas_coverage_status" -ne 0 ]]; then
+    return "$daas_coverage_status"
   fi
   if [[ "$summary_status" -ne 0 ]]; then
     return "$summary_status"
@@ -368,15 +368,15 @@ jsonl_count() {
 write_summary_artifacts() {
   local acceptance_status="$1"
   local bcs_e2e_status="$2"
-  local backend_router_hits baas_router_hits
+  local backend_router_hits daas_router_hits
   backend_router_hits="$(jsonl_count "$coverage_root/raw/backend/router_hits.jsonl")"
-  baas_router_hits="$(jsonl_count "$coverage_root/raw/baas/router_hits.jsonl")"
+  daas_router_hits="$(jsonl_count "$coverage_root/raw/daas/router_hits.jsonl")"
 
   "${reporter_command[@]}" - \
     "$report_dir" \
     "$model_config_mode" \
     "$backend_router_hits" \
-    "$baas_router_hits" \
+    "$daas_router_hits" \
     "$acceptance_status" \
     "$bcs_e2e_status" \
     "${acceptance_targets[@]}" <<'PY'
@@ -389,7 +389,7 @@ from pathlib import Path
 report_dir = Path(sys.argv[1])
 model_config_mode = sys.argv[2]
 backend_router_hits = int(sys.argv[3])
-baas_router_hits = int(sys.argv[4])
+daas_router_hits = int(sys.argv[4])
 acceptance_status = int(sys.argv[5])
 bcs_e2e_status = int(sys.argv[6])
 acceptance_targets = sys.argv[7:]
@@ -483,10 +483,10 @@ summary = {
             "json": "backend-coverage.json",
             "html": "html/backend/index.html",
         },
-        "baas": {
-            "router_hits": baas_router_hits,
-            "json": "baas-coverage.json",
-            "html": "html/baas/index.html",
+        "daas": {
+            "router_hits": daas_router_hits,
+            "json": "daas-coverage.json",
+            "html": "html/daas/index.html",
         },
     },
 }
@@ -507,7 +507,7 @@ report_dir.mkdir(parents=True, exist_ok=True)
             f"- acceptance: {', '.join(acceptance_targets)}",
             f"- backend router hits: {backend_router_hits}",
             "- backend plugin evidence: backend-coverage.json",
-            f"- baas router hits: {baas_router_hits}",
+            f"- daas router hits: {daas_router_hits}",
             f"- bcs e2e: {bcs_system['e2e_status']}",
             f"- bcs runtime line: {bcs_system['runtime_line']['percent']:.2f}%",
             f"- bcs method: {bcs_system['method']['percent']:.2f}%",
@@ -524,7 +524,7 @@ report_dir.mkdir(parents=True, exist_ok=True)
     f"<p>Acceptance: {', '.join(acceptance_targets)}</p>"
     f"<p>Backend router hits: {backend_router_hits}</p>"
     "<p>Backend plugin evidence: backend-coverage.json</p>"
-    f"<p>BaaS router hits: {baas_router_hits}</p>"
+    f"<p>daas router hits: {daas_router_hits}</p>"
     f"<p>BCS runtime line: {bcs_system['runtime_line']['percent']:.2f}%</p>"
     f"<p>BCS method: {bcs_system['method']['percent']:.2f}%</p>"
     f"<p>BCS Router API: {bcs_system['router_api']['percent']:.2f}%</p>"
@@ -555,9 +555,9 @@ verify_required_artifacts() {
     "$report_dir/backend-coverage.json"
     "$report_dir/backend-coverage.txt"
     "$report_dir/html/backend/index.html"
-    "$report_dir/baas-coverage.json"
-    "$report_dir/baas-coverage.txt"
-    "$report_dir/html/baas/index.html"
+    "$report_dir/daas-coverage.json"
+    "$report_dir/daas-coverage.txt"
+    "$report_dir/html/daas/index.html"
     "$report_dir/bcs/e2e.log"
     "$report_dir/bcs/cobertura.xml"
     "$report_dir/bcs/coverage.txt"

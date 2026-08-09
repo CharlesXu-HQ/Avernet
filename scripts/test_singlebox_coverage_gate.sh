@@ -21,7 +21,7 @@ make_fake_repo() {
     "${tmp}/src/backend/src/agentclaw/community/core/devices" \
     "${tmp}/src/backend/src/agentclaw/community/core/cron" \
     "${tmp}/src/backend/src/agentclaw/community/plugin_api" \
-    "${tmp}/src/baas" \
+    "${tmp}/src/daas" \
     "${tmp}/src/bcs/scripts/e2e-test"
   cp "$SCRIPT" "${tmp}/scripts/ci/singlebox_coverage.sh"
   cp "$REPORTER" "${tmp}/scripts/ci/singlebox_coverage_report.py"
@@ -98,9 +98,9 @@ case "${STANDALONE_RUNTIME_DIR:-}" in
 esac
 printf '%s\n' "$*" >> "${SINGLEBOX_STUB_LOG:?}"
 if [ "$*" = "--standalone --with-bcs-coverage start all" ]; then
-  mkdir -p "${SINGLEBOX_COVERAGE_DIR:?}/backend" "${SINGLEBOX_COVERAGE_DIR:?}/baas"
+  mkdir -p "${SINGLEBOX_COVERAGE_DIR:?}/backend" "${SINGLEBOX_COVERAGE_DIR:?}/daas"
   printf '%s\n' '{}' > "${SINGLEBOX_COVERAGE_DIR}/backend/.coverage.fake"
-  printf '%s\n' '{}' > "${SINGLEBOX_COVERAGE_DIR}/baas/.coverage.fake"
+  printf '%s\n' '{}' > "${SINGLEBOX_COVERAGE_DIR}/daas/.coverage.fake"
   if [ "${SINGLEBOX_STUB_DEVICE_HITS:-}" = "1" ]; then
     cat > "${SINGLEBOX_COVERAGE_DIR}/backend/router_hits.jsonl" <<'JSONL'
 {"key":"GET /api/v1/devices"}
@@ -118,7 +118,7 @@ JSONL
 {"key":"GET /api/cron"}
 JSONL
   fi
-  printf '%s\n' '{"key":"GET /health"}' > "${SINGLEBOX_COVERAGE_DIR}/baas/router_hits.jsonl"
+  printf '%s\n' '{"key":"GET /health"}' > "${SINGLEBOX_COVERAGE_DIR}/daas/router_hits.jsonl"
 fi
 exit 0
 SH

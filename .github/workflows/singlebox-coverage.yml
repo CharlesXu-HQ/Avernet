@@ -73,7 +73,7 @@ jobs:
           mapfile -t files < <(git diff --name-only "${SINGLEBOX_BASE_REF}" -- \
             scripts \
             src/backend \
-            src/baas \
+            src/daas \
             src/bcs \
             src/engine \
             src/frontend \
