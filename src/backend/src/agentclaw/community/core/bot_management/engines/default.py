@@ -34,6 +34,15 @@ class DefaultProvisioningStrategy(EngineProvisioningStrategy):
     def extract_runtime_token(self, ctx: BotProvisioningContext) -> str | None:
         return None
 
+    def refresh_template_config_for_restart(
+        self,
+        ctx: BotProvisioningContext,
+        candidate: dict[str, object] | None,
+        *,
+        template_service: object,
+    ) -> None:
+        return None
+
     def on_bot_created(self, ctx: BotProvisioningContext) -> None:
         return None
 

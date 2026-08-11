@@ -3855,6 +3855,7 @@ class BotService:
         bot_id: str,
         user_id: str,
         nick_name: Optional[str] = None,
+        latest_template_config: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """
         Restart a bot by releasing current device and allocating a new one.
@@ -3920,6 +3921,37 @@ class BotService:
             raise BotInvalidLifecycleStateError(
                 bot_id=bot_id,
                 current_status=bot_status or "UNKNOWN",
+            )
+
+        # Delegate the optional template refresh to the active engine strategy
+        # after lifecycle guards pass and before device allocation consumes the
+        # persisted config. The strategy owns all template-refresh semantics.
+        try:
+            from agentclaw.community.core.bot_management.engines import (
+                resolve_provisioning,
+            )
+
+            ctx, strategy = resolve_provisioning(
+                bot_id=bot_id,
+                owner_id=str(bot.get("owner_id") or ""),
+                bot_type=str(bot.get("bot_type") or ""),
+                active_engine=bot.get("active_engine"),
+                template_type=bot.get("template_type"),
+                template_config=None,
+            )
+            strategy.refresh_template_config_for_restart(
+                ctx,
+                latest_template_config,
+                template_service=self._template_service,
+            )
+        except Exception as exc:
+            # Optional refresh must never block the existing restart path.
+            logger.warning(
+                "[bot_service.restart_bot] template snapshot refresh failed; "
+                "continue with stored config: bot_id=%s error=%s",
+                bot_id,
+                exc,
+                exc_info=True,
             )
 
         env = get_current_env()

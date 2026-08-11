@@ -81,6 +81,21 @@ class EngineProvisioningStrategy(ABC):
         """Return the token value that should be forwarded to container init."""
 
     @abstractmethod
+    def refresh_template_config_for_restart(
+        self,
+        ctx: BotProvisioningContext,
+        candidate: Dict[str, Any] | None,
+        *,
+        template_service: Any,
+    ) -> None:
+        """Refresh an engine-owned template snapshot before restart.
+
+        The strategy owns candidate validation, version comparison, and
+        persistence. Unsupported engines should no-op so the caller can keep
+        the existing restart path unchanged.
+        """
+
+    @abstractmethod
     def on_bot_created(self, ctx: BotProvisioningContext) -> None:
         """Post-create hook. Default strategies should no-op."""
 

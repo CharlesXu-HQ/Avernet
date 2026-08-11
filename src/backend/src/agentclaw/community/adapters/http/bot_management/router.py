@@ -2652,10 +2652,30 @@ async def restart_bot(
 
         resolved_owner_id = owner_id or operator_id
 
+        # The frontend may provide the latest template-factory snapshot.
+        # This is intentionally best-effort: malformed or absent data must not
+        # change the historical restart behavior. BotService performs the
+        # ownership/version checks before persisting it.
+        latest_template_config = None
+        try:
+            request_body = await request.json()
+            candidate = (
+                request_body.get("template_config")
+                if isinstance(request_body, dict)
+                else None
+            )
+            if isinstance(candidate, dict):
+                latest_template_config = candidate
+        except Exception:
+            # Empty/non-JSON request bodies are valid for backwards-compatible
+            # restart callers.
+            latest_template_config = None
+
         result = bot_service.restart_bot(
             bot_id=bot_id,
             user_id=resolved_owner_id,
             nick_name=nick_name,
+            latest_template_config=latest_template_config,
         )
 
         if result.get("restart_in_progress"):
