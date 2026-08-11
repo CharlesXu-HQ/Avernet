@@ -11,7 +11,8 @@ from secbaas.community.api.device_manage import (
     ResourceSpecification,
     Storage,
 )
-from secbaas.community.spi.sandbox.arca._arca_sandbox_info import ArcaSandboxInfo
+
+from ._arca_sandbox_info import ArcaSandboxInfo
 
 if TYPE_CHECKING:
     from secbaas.community.api.bot_runtime import HttpConnectionInfo, WsConnectionInfo
