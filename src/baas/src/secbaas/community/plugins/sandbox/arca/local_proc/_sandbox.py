@@ -10,7 +10,7 @@ from secbaas.community.api.device_manage import (
     OutBoundOperationRuleUpdatedMode,
 )
 from secbaas.community.logger import get_logger
-from secbaas.community.spi.sandbox.arca import ArcaSandbox, SandboxInfo
+from secbaas.community.spi.sandbox.arca import ArcaSandbox, ArcaSandboxInfo
 
 if TYPE_CHECKING:
     from ._process_manager import ProcessEntry
@@ -18,8 +18,8 @@ if TYPE_CHECKING:
 logger = get_logger("plugin-sandbox-arca-local-proc")
 
 
-class LocalProcessSandboxInfo(SandboxInfo):
-    """Backward-compatible subclass of the unified :class:`SandboxInfo`.
+class LocalProcessSandboxInfo(ArcaSandboxInfo):
+    """Backward-compatible subclass of the unified :class:`ArcaSandboxInfo`.
 
     Retained so existing imports, ``isinstance`` checks, and the extra local-process
     fields keep working. The SDK-common fields align to the unified model; the local-only
@@ -138,11 +138,11 @@ class LocalProcessArcaSandbox(ArcaSandbox):
     def _ttl_minutes(self, value: int | None) -> None:
         self.__ttl_minutes = value
 
-    def get_info(self) -> SandboxInfo:
+    def get_info(self) -> ArcaSandboxInfo:
         """获取沙箱信息。
 
         Returns:
-            SandboxInfo 对象，包含 sandbox_id, status, template_id 等属性。
+            ArcaSandboxInfo 对象，包含 sandbox_id, status, template_id 等属性。
             返回对象支持属性访问（info.status），与 Arca SDK 的 SandboxInfo 接口对齐。
             本地进程模式额外字段（bot_id/端口/pid/目录）也会附加到返回对象上。
         """

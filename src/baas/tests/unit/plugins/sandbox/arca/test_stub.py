@@ -79,12 +79,12 @@ class TestStubArcaSandboxGetInfo:
 
     def test_returns_unified_sandbox_info(self) -> None:
         from secbaas.community.plugins.sandbox.arca._stub import StubSandboxInfo
-        from secbaas.community.spi.sandbox.arca import SandboxInfo
+        from secbaas.community.spi.sandbox.arca import ArcaSandboxInfo
 
         device = StubArcaSandbox("sb-unified", template_id="tpl-unified")
         info = device.get_info()
 
-        assert isinstance(info, SandboxInfo)
+        assert isinstance(info, ArcaSandboxInfo)
         assert isinstance(info, StubSandboxInfo)
         # Full SDK-aligned surface with optional fields defaulted
         for attr in (
@@ -113,10 +113,10 @@ class TestStubArcaSandboxGetInfo:
 
     def test_stub_sandbox_info_is_backward_compatible_alias(self) -> None:
         from secbaas.community.plugins.sandbox.arca._stub import StubSandboxInfo
-        from secbaas.community.spi.sandbox.arca import SandboxInfo
+        from secbaas.community.spi.sandbox.arca import ArcaSandboxInfo
 
         info = StubSandboxInfo("sb-alias", "tpl-alias")
-        assert isinstance(info, SandboxInfo)
+        assert isinstance(info, ArcaSandboxInfo)
         assert info.sandbox_id == "sb-alias"
         assert info.template_id == "tpl-alias"
         assert info.status == "RUNNING"

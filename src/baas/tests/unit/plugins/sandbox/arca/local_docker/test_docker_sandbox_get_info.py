@@ -1,6 +1,6 @@
 """Coverage tests for LocalDockerArcaSandbox.get_info().
 
-Verifies the local-docker Arca sandbox returns the unified SandboxInfo model
+Verifies the local-docker Arca sandbox returns the unified ArcaSandboxInfo model
 with its backend-specific extras (container_id, is_ready).
 """
 
@@ -9,7 +9,7 @@ from __future__ import annotations
 from secbaas.community.plugins.sandbox.arca.local_docker._sandbox import (
     LocalDockerArcaSandbox,
 )
-from secbaas.community.spi.sandbox.arca import SandboxInfo
+from secbaas.community.spi.sandbox.arca import ArcaSandboxInfo
 
 
 class TestLocalDockerSandboxGetInfo:
@@ -17,7 +17,7 @@ class TestLocalDockerSandboxGetInfo:
         sandbox = LocalDockerArcaSandbox("sb-docker-1", "tpl-1", container_id="cid-1")
         info = sandbox.get_info()
 
-        assert isinstance(info, SandboxInfo)
+        assert isinstance(info, ArcaSandboxInfo)
         assert info.sandbox_id == "sb-docker-1"
         assert info.template_id == "tpl-1"
         assert info.status == "PENDING"

@@ -11,7 +11,7 @@ from secbaas.community.api.device_manage import (
     ResourceSpecification,
     Storage,
 )
-from secbaas.community.spi.sandbox.arca.sandbox_info import SandboxInfo
+from secbaas.community.spi.sandbox.arca._arca_sandbox_info import ArcaSandboxInfo
 
 if TYPE_CHECKING:
     from secbaas.community.api.bot_runtime import HttpConnectionInfo, WsConnectionInfo
@@ -27,11 +27,11 @@ class ArcaSandbox(Protocol):
     is_ready: bool
     sandbox_id: str
 
-    def get_info(self) -> SandboxInfo:
+    def get_info(self) -> ArcaSandboxInfo:
         """Get sandbox info including status, template_id, resources, ttl, etc.
 
         Returns:
-            A ``SandboxInfo`` with at minimum: sandbox_id, status, template_id.
+            An ``ArcaSandboxInfo`` with at minimum: sandbox_id, status, template_id.
             Backends may attach backend-specific optional attributes.
         """
         ...

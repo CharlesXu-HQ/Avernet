@@ -22,8 +22,8 @@ from secbaas.community.api.device_manage import (
 from secbaas.community.logger import get_logger
 from secbaas.community.spi.sandbox.arca import (
     ArcaSandbox,
+    ArcaSandboxInfo,
     ArcaSandboxPlugin,
-    SandboxInfo,
 )
 
 if TYPE_CHECKING:
@@ -32,8 +32,8 @@ if TYPE_CHECKING:
 logger = get_logger("plugin-sandbox-arca")
 
 
-class StubSandboxInfo(SandboxInfo):
-    """Backward-compatible alias of :class:`~secbaas.community.spi.sandbox.arca.SandboxInfo`.
+class StubSandboxInfo(ArcaSandboxInfo):
+    """Backward-compatible alias of :class:`~secbaas.community.spi.sandbox.arca.ArcaSandboxInfo`.
 
     Retained so existing imports and ``isinstance`` checks keep working. Offers the same
     attribute surface as the unified model.
@@ -69,7 +69,7 @@ class StubArcaSandbox(ArcaSandbox):
     def sandbox_id(self) -> str:
         return self._sandbox_id
 
-    def get_info(self) -> SandboxInfo:
+    def get_info(self) -> ArcaSandboxInfo:
         return StubSandboxInfo(self._sandbox_id, self._template_id)
 
     def destroy(self) -> Any:

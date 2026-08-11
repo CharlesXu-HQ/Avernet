@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING
 
 from secbaas.community.spi.sandbox.arca import (
     ArcaSandbox,
+    ArcaSandboxInfo,
     ArcaSandboxPlugin,
-    SandboxInfo,
 )
 from secbaas.community.spi.sandbox.desktop import DesktopSandbox, DesktopSandboxPlugin
 from secbaas.community.spi.sandbox.docker import DockerSandbox, DockerSandboxPlugin
@@ -57,6 +57,7 @@ class PaasSandboxPlugins:
 __all__ = [
     "ArcaSandboxPlugin",
     "ArcaSandbox",
+    "ArcaSandboxInfo",
     "DesktopSandboxPlugin",
     "DesktopSandbox",
     "DockerSandbox",
@@ -65,5 +66,4 @@ __all__ = [
     "K8sSandboxPlugin",
     "PaasSandboxPlugins",
     "PoolabSandboxPlugin",
-    "SandboxInfo",
 ]

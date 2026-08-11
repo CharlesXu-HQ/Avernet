@@ -1,6 +1,6 @@
 """Coverage tests for LocalProcessArcaSandbox.get_info().
 
-Verifies that the local-process sandbox returns the unified SandboxInfo model
+Verifies that the local-process sandbox returns the unified ArcaSandboxInfo model
 while preserving the backend-specific extra fields, covering both
 process-present and process-absent branches for adapter and engine processes.
 """
@@ -17,7 +17,7 @@ from secbaas.community.plugins.sandbox.arca.local_proc._sandbox import (
     LocalProcessArcaSandbox,
     LocalProcessSandboxInfo,
 )
-from secbaas.community.spi.sandbox.arca import SandboxInfo
+from secbaas.community.spi.sandbox.arca import ArcaSandboxInfo
 
 
 def _fake_process() -> MagicMock:
@@ -59,7 +59,7 @@ class TestLocalProcessSandboxGetInfo:
     def test_returns_unified_sandbox_info_with_extras(self) -> None:
         info = _sandbox(_entry(adapter_process=_fake_process())).get_info()
 
-        assert isinstance(info, SandboxInfo)
+        assert isinstance(info, ArcaSandboxInfo)
         assert isinstance(info, LocalProcessSandboxInfo)
         assert info.sandbox_id == "sb-local-1"
         assert info.status == "RUNNING"

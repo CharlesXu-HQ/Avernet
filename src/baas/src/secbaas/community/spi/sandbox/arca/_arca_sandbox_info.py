@@ -19,8 +19,8 @@ if TYPE_CHECKING:
     )
 
 
-class SandboxInfo:
-    """Unified sandbox information container.
+class ArcaSandboxInfo:
+    """Unified Arca sandbox information container.
 
     Aligns with the Arca SDK ``SyncSandbox.get_info()`` surface:
     ``sandbox_id``, ``status``, ``template_id``, ``resources``,

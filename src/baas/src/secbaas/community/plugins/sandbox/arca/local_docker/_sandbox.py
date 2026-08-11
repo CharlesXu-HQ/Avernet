@@ -9,7 +9,7 @@ from secbaas.community.api.device_manage import (
     OutBoundOperationRuleUpdatedMode,
 )
 from secbaas.community.logger import get_logger
-from secbaas.community.spi.sandbox.arca import ArcaSandbox, SandboxInfo
+from secbaas.community.spi.sandbox.arca import ArcaSandbox, ArcaSandboxInfo
 
 logger = get_logger("plugin-sandbox-arca-local-docker")
 
@@ -47,14 +47,14 @@ class LocalDockerArcaSandbox(ArcaSandbox):
         """沙箱唯一标识符。"""
         return self._sandbox_id
 
-    def get_info(self) -> SandboxInfo:
+    def get_info(self) -> ArcaSandboxInfo:
         """获取沙箱信息。
 
         Returns:
-            返回统一 :class:`SandboxInfo`，包含 sandbox_id, status, template_id；
+            返回统一 :class:`ArcaSandboxInfo`，包含 sandbox_id, status, template_id；
             local-docker 专属字段（container_id, is_ready）附加为额外属性。
         """
-        return SandboxInfo(
+        return ArcaSandboxInfo(
             sandbox_id=self._sandbox_id,
             status=self._status,
             template_id=self._template_id,
