@@ -6,6 +6,7 @@ from ._errors import (
     ArcaSandboxTimeoutError,
 )
 from ._protocols import ArcaSandbox, ArcaSandboxPlugin
+from .sandbox_info import SandboxInfo
 
 __all__ = [
     "ArcaSandbox",
@@ -13,4 +14,5 @@ __all__ = [
     "ArcaSandboxNotFoundError",
     "ArcaSandboxPlugin",
     "ArcaSandboxTimeoutError",
+    "SandboxInfo",
 ]
